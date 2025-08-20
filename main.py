@@ -5,6 +5,7 @@ import os
 
 # Inicialização do Pygame
 pygame.init()
+pygame.mixer.init()  # Inicializar o sistema de áudio
 
 # Configurações da tela
 LARGURA, ALTURA = 800, 600
@@ -54,11 +55,40 @@ def carregar_imagem(nome, tamanho=None):
         return superficie
 
 
+# Carregar sons
+def carregar_som(nome):
+    try:
+        # Tenta carregar o som
+        som = pygame.mixer.Sound(nome)
+        return som
+    except:
+        # Se não encontrar o arquivo, retorna None
+        print(f"Som {nome} não encontrado.")
+        return None
+
+
 # Carregar imagens
-imagem_rato = carregar_imagem("assets/rato.png", (40, 40))
+imagem_rato = carregar_imagem("assets/rato.png", (30, 30))
 imagem_queijo = carregar_imagem("assets/queijo.png", (20, 20))
 imagem_gato = carregar_imagem("assets/gato.png", (40, 40))
 imagem_fundo = carregar_imagem("assets/fundo.png", (LARGURA, ALTURA))
+
+# Carregar sons
+som_coletar = carregar_som("assets/coletar.wav")
+som_gameover = carregar_som("assets/gameover.wav")
+som_mouseover = carregar_som("assets/mouseover.wav")
+som_clique = carregar_som("assets/clique.wav")
+
+# Configurar música de fundo
+try:
+    pygame.mixer.music.load("musica_fundo.mp3")
+    musica_carregada = True
+except:
+    print("Música de fundo não encontrada.")
+    musica_carregada = False
+
+# Variável para controlar se o mouse já estava sobre um botão
+mouse_sobre_botao = False
 
 
 # Classe do Jogador
@@ -173,8 +203,10 @@ class Botao:
     def verificar_hover(self, pos):
         if self.rect.collidepoint(pos):
             self.cor_atual = self.cor_hover
+            return True
         else:
             self.cor_atual = self.cor_normal
+            return False
 
 
 # Função para inicializar o jogo
@@ -213,6 +245,21 @@ botao_menu_principal = Botao(LARGURA // 2 - 100, 400, 200, 50, "Menu Principal",
 # Inicializar o jogo
 inicializar_jogo()
 
+# Iniciar música de fundo
+if musica_carregada:
+    pygame.mixer.music.play(-1)  # -1 significa loop infinito
+    pygame.mixer.music.set_volume(0.5)  # Volume da música (0.0 a 1.0)
+
+# Ajustar volume dos efeitos sonoros
+if som_coletar:
+    som_coletar.set_volume(0.7)
+if som_gameover:
+    som_gameover.set_volume(0.7)
+if som_mouseover:
+    som_mouseover.set_volume(0.5)
+if som_clique:
+    som_clique.set_volume(0.6)
+
 # Loop principal do jogo
 rodando = True
 while rodando:
@@ -230,30 +277,51 @@ while rodando:
         if evento.type == pygame.MOUSEBUTTONDOWN:
             if estado_jogo == MENU:
                 if botao_jogar.verificar_clique(mouse_pos):
+                    if som_clique:
+                        som_clique.play()
                     estado_jogo = JOGANDO
                 elif botao_instrucoes.verificar_clique(mouse_pos):
+                    if som_clique:
+                        som_clique.play()
                     estado_jogo = INSTRUCOES
                 elif botao_sair.verificar_clique(mouse_pos):
+                    if som_clique:
+                        som_clique.play()
                     rodando = False
 
             elif estado_jogo == INSTRUCOES:
                 if botao_voltar.verificar_clique(mouse_pos):
+                    if som_clique:
+                        som_clique.play()
                     estado_jogo = MENU
 
             elif estado_jogo == GAME_OVER:
                 if botao_menu_principal.verificar_clique(mouse_pos):
+                    if som_clique:
+                        som_clique.play()
                     estado_jogo = MENU
                     inicializar_jogo()
 
-    # Atualizar botões com hover
+    # Verificar hover sobre botões e tocar som
+    hover_detectado = False
     if estado_jogo == MENU:
-        botao_jogar.verificar_hover(mouse_pos)
-        botao_instrucoes.verificar_hover(mouse_pos)
-        botao_sair.verificar_hover(mouse_pos)
+        if botao_jogar.verificar_hover(mouse_pos):
+            hover_detectado = True
+        if botao_instrucoes.verificar_hover(mouse_pos):
+            hover_detectado = True
+        if botao_sair.verificar_hover(mouse_pos):
+            hover_detectado = True
     elif estado_jogo == INSTRUCOES:
-        botao_voltar.verificar_hover(mouse_pos)
+        if botao_voltar.verificar_hover(mouse_pos):
+            hover_detectado = True
     elif estado_jogo == GAME_OVER:
-        botao_menu_principal.verificar_hover(mouse_pos)
+        if botao_menu_principal.verificar_hover(mouse_pos):
+            hover_detectado = True
+
+    # Tocar som de mouse over apenas uma vez quando o mouse entra no botão
+    if hover_detectado and not mouse_sobre_botao and som_mouseover:
+        som_mouseover.play()
+    mouse_sobre_botao = hover_detectado
 
     # Atualizar o jogo se estiver jogando
     if estado_jogo == JOGANDO:
@@ -263,6 +331,9 @@ while rodando:
         colisoes_itens = pygame.sprite.spritecollide(jogador, itens, True)
         for colisao in colisoes_itens:
             jogador.pontos += 1
+            # Tocar som de coleta
+            if som_coletar:
+                som_coletar.play()
             # Criar novo item
             novo_item = Item()
             todos_sprites.add(novo_item)
@@ -271,8 +342,14 @@ while rodando:
         # Verificar colisões - jogador e inimigos
         colisoes_inimigos = pygame.sprite.spritecollide(jogador, inimigos, False)
         if colisoes_inimigos:
+            # Tocar som de game over
+            if som_gameover:
+                som_gameover.play()
             # Fim de jogo
             estado_jogo = GAME_OVER
+            # Parar música de fundo
+            if musica_carregada:
+                pygame.mixer.music.stop()
 
     # Renderizar (desenhar)
     if estado_jogo == JOGANDO:
