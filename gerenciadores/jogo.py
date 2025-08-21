@@ -153,7 +153,7 @@ class GerenciadorJogo:
         titulo = fontes["grande"].render("Rato vs Gatos", True, BRANCO)
         tela.blit(titulo, (LARGURA // 2 - titulo.get_width() // 2, 100))
 
-        subtitulo = fontes["media"].render("Colete os Queijos!", True, AMARELO)
+        subtitulo = fontes["media"].render("Quantos queijos consegue coletar?", True, AMARELO)
         tela.blit(subtitulo, (LARGURA // 2 - subtitulo.get_width() // 2, 170))
 
         # Desenhar botões
@@ -169,8 +169,21 @@ class GerenciadorJogo:
     def _renderizar_jogo(self, tela, fontes):
         """Renderiza o jogo em si"""
         self.todos_sprites.draw(tela)
+
+        # Criar superfície semi-transparente com bordas arredondadas
+        largura_texto = fontes["pequena"].size(f"Queijos: {self.jogador.pontos}")[0] + 20
+        superficie = pygame.Surface((largura_texto, 40), pygame.SRCALPHA)
+
+        # Desenhar fundo arredondado semi-transparente
+        pygame.draw.rect(superficie, (0, 0, 0, 180), (0, 0, largura_texto, 40), border_radius=10)
+        pygame.draw.rect(superficie, (255, 255, 255, 100), (0, 0, largura_texto, 40), 2, border_radius=10)
+
+        # Aplicar a superfície na tela
+        tela.blit(superficie, (5, 5))
+
+        # Desenhar o texto
         texto_pontos = fontes["pequena"].render(f"Queijos: {self.jogador.pontos}", True, BRANCO)
-        tela.blit(texto_pontos, (10, 10))
+        tela.blit(texto_pontos, (15, 15))
 
     def _renderizar_game_over(self, tela, fontes):
         """Renderiza a tela de game over"""
