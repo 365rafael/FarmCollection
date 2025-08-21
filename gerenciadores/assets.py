@@ -3,8 +3,8 @@ from config import *
 
 def carregar_imagem(nome, tamanho=None):
     """
-    Carrega uma imagem e opcionalmente redimensiona
-    Retorna uma surface pygame
+    Carrega uma imagem e redimensiona
+
     """
     try:
         imagem = pygame.image.load(nome).convert_alpha()
@@ -25,7 +25,7 @@ def carregar_imagem(nome, tamanho=None):
 def carregar_som(nome):
     """
     Carrega um arquivo de som
-    Retorna um objeto Sound ou None se não encontrar
+
     """
     try:
         return pygame.mixer.Sound(nome)
@@ -36,7 +36,7 @@ def carregar_som(nome):
 def carregar_musica(nome):
     """
     Tenta carregar música de fundo
-    Retorna True se bem-sucedido, False caso contrário
+
     """
     try:
         pygame.mixer.music.load(nome)

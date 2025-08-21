@@ -84,7 +84,6 @@ class GerenciadorJogo:
 
     def atualizar(self, mouse_pos, sons):
         """Atualiza o estado do jogo"""
-        # Verificar hover sobre botões
         hover_detectado = False
 
         if self.estado_jogo == MENU:
@@ -181,7 +180,7 @@ class GerenciadorJogo:
         texto_pontuacao = fontes["media"].render(f"Queijos Coletados: {self.jogador.pontos}", True, AMARELO)
         tela.blit(texto_pontuacao, (LARGURA // 2 - texto_pontuacao.get_width() // 2, 250))
 
-        texto_mensagem = fontes["pequena"].render("O gato te pegou!", True, BRANCO)
+        texto_mensagem = fontes["pequena"].render("O gato te pegou, mané!", True, BRANCO)
         tela.blit(texto_mensagem, (LARGURA // 2 - texto_mensagem.get_width() // 2, 320))
 
         self.botoes["menu_principal"].desenhar(tela)
